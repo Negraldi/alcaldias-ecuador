@@ -182,6 +182,15 @@ async function start() {
     areaSelect.append(option);
   }
   areaSelect.value = "continental";
+  const layerMenu = byId("layer-menu");
+  document.addEventListener("pointerdown", event => {
+    if (layerMenu.open && !layerMenu.contains(event.target)) layerMenu.open = false;
+  });
+  layerMenu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !layerMenu.open) return;
+    layerMenu.open = false;
+    layerMenu.querySelector("summary").focus();
+  });
 
   function setFrame() {
     const selected = frames.get(areaSelect.value);

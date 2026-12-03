@@ -25,7 +25,7 @@ header p, .minor, .population, footer { color: var(--muted); }
   padding-top: .75rem;
   border-top: 1px solid var(--rule);
 }
-.frame label, summary, h2 { font-weight: 650; }
+.frame > label, summary, h2 { font-weight: 650; }
 .frame select { max-width: 100%; }
 button, select {
   color: inherit;
@@ -41,6 +41,19 @@ button:not(:disabled):hover, select:not(:disabled):hover { background: #1e252c; 
 button:disabled, select:disabled { color: var(--muted); opacity: .7; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .population { font-size: .9rem; }
+.layer-menu { position: relative; z-index: 910; }
+.layer-menu > summary {
+  min-height: 44px; padding: .56rem .72rem; white-space: nowrap;
+  border: 1px solid #54616e; border-radius: .4rem; background: var(--surface);
+}
+.layer-menu > summary:hover, .layer-menu[open] > summary { background: #1e252c; }
+.layer-menu > fieldset {
+  position: absolute; inset-block-start: calc(100% + .35rem); inset-inline-end: 0;
+  min-width: 0; width: min(17rem, calc(100vw - 1.5rem));
+  max-height: min(65svh, 30rem); overflow-y: auto;
+  padding: .4rem .7rem; border: 1px solid var(--rule); border-radius: .4rem;
+  background: var(--surface);
+}
 .map-view { position: relative; min-width: 0; }
 #map { height: clamp(28rem, 70svh, 55rem); border: 1px solid var(--rule); background: #000; }
 #loading { position: absolute; z-index: 900; inset: 1rem auto auto 4rem; background: var(--surface); padding: .55rem .8rem; }
@@ -118,8 +131,8 @@ footer { padding: 1rem 0; }
   header h1 { font-size: 1.65rem; }
   header p, .cut { text-align: left; font-size: .83rem; }
   .explorer { display: flex; flex-direction: column; gap: .55rem; }
-  .frame { display: grid; grid-template-columns: auto minmax(0, 1fr); padding-block-start: .55rem; gap: .35rem .65rem; }
-  .population { grid-column: 2; font-size: .8rem; }
+  .frame { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding-block-start: .55rem; gap: .35rem .65rem; }
+  .population { grid-column: 2 / -1; font-size: .8rem; }
   .population:empty { display: none; }
   #map { height: max(21rem, calc(100svh - 13rem)); }
   .controls section { margin-top: .55rem; }

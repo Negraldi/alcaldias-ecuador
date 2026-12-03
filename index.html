@@ -24,18 +24,8 @@
       <div class="frame">
         <label for="area">Encuadre</label>
         <select id="area" disabled><option>Cargando áreas…</option></select>
-        <span class="population" id="population" aria-live="polite"></span>
-      </div>
-      <div class="map-view">
-        <div id="map" aria-label="Mapa interactivo de resultados" role="region"></div>
-        <noscript>Activá JavaScript para usar el mapa interactivo.</noscript>
-        <p id="loading" role="status">Cargando el mapa…</p>
-      </div>
-      <aside class="controls" aria-label="Capas y consulta">
-        <details open>
-          <summary>Leyenda y capas</summary>
-          <p class="minor">Orientación del partido representante de la candidatura ganadora</p>
-          <ul id="legend" class="legend"></ul>
+        <details class="layer-menu" id="layer-menu">
+          <summary>Capas</summary>
           <fieldset id="layers" disabled>
             <legend class="sr-only">Capas visibles</legend>
             <label><input type="checkbox" id="grid" checked> Ganador por celda</label>
@@ -50,8 +40,21 @@
               <label><input type="checkbox" id="boundary-labels" checked> Nombres en el mapa</label>
               <p id="boundary-status" class="minor" role="status" hidden>No se pudieron cargar algunos límites.</p>
             </details>
+            <p id="basemap-status" class="minor" hidden>Falló la carga de alguna tesela del mapa base.</p>
           </fieldset>
-          <p id="basemap-status" class="minor" hidden>Falló la carga de alguna tesela del mapa base.</p>
+        </details>
+        <span class="population" id="population" aria-live="polite"></span>
+      </div>
+      <div class="map-view">
+        <div id="map" aria-label="Mapa interactivo de resultados" role="region"></div>
+        <noscript>Activá JavaScript para usar el mapa interactivo.</noscript>
+        <p id="loading" role="status">Cargando el mapa…</p>
+      </div>
+      <aside class="controls" aria-label="Leyenda y consulta">
+        <details open>
+          <summary>Leyenda</summary>
+          <p class="minor">Orientación del partido representante de la candidatura ganadora</p>
+          <ul id="legend" class="legend"></ul>
         </details>
         <section class="query" aria-labelledby="query-heading">
           <h2 id="query-heading">Consulta de celda</h2>
