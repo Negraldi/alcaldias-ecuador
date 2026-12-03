@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Alcaldías de Ecuador · Mapa electoral</title>
+  <link rel="stylesheet" href="leaflet.css">
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="leaflet.js"></script>
+  <script defer src="boundaries.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Alcaldías de Ecuador</h1>
+      <p>Candidatura con más votos válidos estimados por celda</p>
+    </div>
+    <p class="cut" id="cut">CNE · Grilla de 500 m</p>
+  </header>
+  <main>
+    <section class="explorer" aria-label="Explorador nacional">
+      <div class="frame">
+        <label for="area">Encuadre</label>
+        <select id="area" disabled><option>Cargando áreas…</option></select>
+        <span class="population" id="population" aria-live="polite"></span>
+      </div>
+      <div class="map-view">
+        <div id="map" aria-label="Mapa interactivo de resultados" role="region"></div>
+        <noscript>Activá JavaScript para usar el mapa interactivo.</noscript>
+        <p id="loading" role="status">Cargando el mapa…</p>
+      </div>
+      <aside class="controls" aria-label="Capas y consulta">
+        <details open>
+          <summary>Leyenda y capas</summary>
+          <p class="minor">Orientación del partido representante de la candidatura ganadora</p>
+          <ul id="legend" class="legend"></ul>
+          <fieldset id="layers" disabled>
+            <legend class="sr-only">Capas visibles</legend>
+            <label><input type="checkbox" id="grid" checked> Ganador por celda</label>
+            <label><input type="checkbox" id="outline" checked> Límite metropolitano</label>
+            <label><input type="checkbox" id="basemap" checked> Fondo OpenStreetMap</label>
+            <details id="boundaries" hidden>
+              <summary>Límites y nombres</summary>
+              <label><input type="checkbox" id="boundary-province" checked><span class="line-key province"></span> Provincias</label>
+              <label><input type="checkbox" id="boundary-canton" checked><span class="line-key canton"></span> Cantones</label>
+              <label><input type="checkbox" id="boundary-parish" checked><span class="line-key parish"></span> Parroquias</label>
+              <label><input type="checkbox" id="boundary-zone" checked><span class="line-key zone"></span> Zonas electorales</label>
+              <label><input type="checkbox" id="boundary-labels" checked> Nombres en el mapa</label>
+              <p id="boundary-status" class="minor" role="status" hidden>No se pudieron cargar algunos límites.</p>
+            </details>
+          </fieldset>
+          <p id="basemap-status" class="minor" hidden>Falló la carga de alguna tesela del mapa base.</p>
+        </details>
+        <section class="query" aria-labelledby="query-heading">
+          <h2 id="query-heading">Consulta de celda</h2>
+          <div id="result" role="status"><p>Tocá una celda para ver la candidatura y su porcentaje estimado.</p></div>
+          <button type="button" id="center" disabled>Consultar centro del mapa</button>
+        </section>
+      </aside>
+    </section>
+    <details class="ranking">
+      <summary>Los 11 partidos con mayor aporte nacional</summary>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Ranking de partidos">
+        <table>
+          <thead><tr><th scope="col">N.º</th><th scope="col">Partido</th><th scope="col">Orientación</th>
+            <th scope="col">Votos repartidos</th><th scope="col">Alcaldías ganadas</th>
+            <th scope="col">Votos de candidaturas</th></tr></thead>
+          <tbody id="ranking"></tbody>
+        </table>
+      </div>
+      <p class="minor">El aporte reparte los votos válidos normalizados. Los votos de candidaturas se cuentan completos para cada partido auspiciante.</p>
+    </details>
+    <footer>Estimación Lasso con el Censo 2022 y resultados preliminares del CNE. Encuadres y población del catálogo metropolitano del proyecto. Cartografía © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</footer>
+  </main>
+</body>
+</html>
