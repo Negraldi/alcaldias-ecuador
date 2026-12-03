@@ -181,6 +181,7 @@ async function start() {
     option.value = key;
     areaSelect.append(option);
   }
+  areaSelect.value = "continental";
 
   function setFrame() {
     const selected = frames.get(areaSelect.value);
