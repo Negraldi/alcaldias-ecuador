@@ -200,17 +200,22 @@ async function start() {
     }
     map.fitBounds(selected.bounds, {padding: [24, 24], maxZoom: 14, animate: false});
   }
-  const results = installTerritoryResults(data, bounds => {
-    if (!bounds) {
-      areaSelect.value = "continental";
-      setFrame();
-      return;
+  const highlight = installTerritoryHighlight(map);
+  const results = installTerritoryResults(data, (entry, key, fit) => {
+    highlight.clear();
+    if (fit) {
+      if (!entry.bounds) {
+        areaSelect.value = "continental";
+        setFrame();
+        return;
+      }
+      areaSelect.value = "";
+      byId("population").textContent = "";
+      queryNumber++;
+      map.closePopup();
+      map.fitBounds(entry.bounds, {padding: [24, 24], maxZoom: 15, animate: false});
     }
-    areaSelect.value = "";
-    byId("population").textContent = "";
-    queryNumber++;
-    map.closePopup();
-    map.fitBounds(bounds, {padding: [24, 24], maxZoom: 15, animate: false});
+    highlight.show(entry, key);
   });
   areaSelect.addEventListener("change", () => {
     setFrame();

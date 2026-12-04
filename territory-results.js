@@ -153,7 +153,7 @@ function installTerritoryResults(atlas, reframe) {
         element("h3", entry.parties ? "Partidos por aporte" : "Candidaturas más votadas"),
         entry.parties ? partyRanking(entry.parties, atlas.palette)
           : candidateRanking(entry, candidates, atlas.palette));
-      if (fit) reframe(entry.bounds);
+      reframe(entry, key, fit);
     } catch (error) {
       if (ticket !== sequence) return;
       const retry = element("button", "Reintentar");

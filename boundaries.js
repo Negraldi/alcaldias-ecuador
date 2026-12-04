@@ -7,6 +7,47 @@ const boundaryStyles = {
   zone: {name: "Zona electoral", color: "#e8c6a4", weight: .95, opacity: .87, dashArray: "3 3"},
 };
 
+function installTerritoryHighlight(map) {
+  const pane = map.createPane("territoryHighlight");
+  pane.style.zIndex = 650;
+  pane.style.pointerEvents = "none";
+  const renderer = L.svg({pane: "territoryHighlight"});
+  const files = new Map();
+  const backdrop = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+  let mask;
+  let generation = 0;
+
+  function clear() {
+    generation++;
+    mask?.remove();
+    mask = undefined;
+  }
+
+  async function show(entry, key) {
+    clear();
+    if (!entry.geometryFile || !key) return;
+    const ticket = generation;
+    try {
+      const data = await cached(files, entry.geometryFile, () => request(entry.geometryFile, "json"));
+      if (ticket !== generation) return;
+      const feature = data.features.find(f => `${entry.level}:${f.properties.code}` === key);
+      if (!feature) return;
+      const {type, coordinates} = feature.geometry;
+      const polygons = type === "MultiPolygon" ? coordinates : [coordinates];
+      const rings = polygons.flatMap(polygon => polygon.map(ring => L.GeoJSON.coordsToLatLngs(ring)));
+      mask = L.polygon([backdrop, ...rings], {
+        renderer, interactive: false, stroke: false, fillOpacity: .72,
+        fillColor: "#000", fillRule: "evenodd", className: "territory-mask",
+      }).addTo(map);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  map.on("movestart zoomstart", clear);
+  return {show, clear};
+}
+
 function fitBoundaryPopup(map, popup) {
   const viewport = map.getContainer().getBoundingClientRect();
   const box = popup.getElement().getBoundingClientRect();
