@@ -19,18 +19,6 @@ function element(tag, text, className) {
   return node;
 }
 
-function showRanking(rows) {
-  for (const row of rows) {
-    const values = [
-      row.posicion, row.organizacion, row.orientacion,
-      integers.format(row.aporte_nacional_votos_validos), integers.format(row.alcaldias_ganadas),
-      integers.format(row.votos_validos_todas_candidaturas_auspiciadas),
-    ];
-    const tr = byId("ranking").insertRow();
-    for (const value of values) tr.insertCell().textContent = value;
-  }
-}
-
 async function readIndex(panel) {
   const image = new Image();
   await new Promise((resolve, reject) => {
@@ -175,7 +163,11 @@ async function start() {
     ["galapagos", {name: "Galápagos", bounds: data.panels.find(p => p.name === "galapagos").bounds}],
   ]);
   for (const area of data.areas) frames.set(area.id, area);
-  areaSelect.replaceChildren();
+  const territoryFrame = element("option", "División electoral");
+  territoryFrame.value = "";
+  territoryFrame.disabled = true;
+  territoryFrame.hidden = true;
+  areaSelect.replaceChildren(territoryFrame);
   for (const [key, frame] of frames) {
     const option = element("option", frame.name);
     option.value = key;
@@ -208,7 +200,22 @@ async function start() {
     }
     map.fitBounds(selected.bounds, {padding: [24, 24], maxZoom: 14, animate: false});
   }
-  areaSelect.addEventListener("change", setFrame);
+  const results = installTerritoryResults(data, bounds => {
+    if (!bounds) {
+      areaSelect.value = "continental";
+      setFrame();
+      return;
+    }
+    areaSelect.value = "";
+    byId("population").textContent = "";
+    queryNumber++;
+    map.closePopup();
+    map.fitBounds(bounds, {padding: [24, 24], maxZoom: 15, animate: false});
+  });
+  areaSelect.addEventListener("change", () => {
+    setFrame();
+    results.select("", false);
+  });
   for (const [id, layer] of [["outline", outline], ["basemap", basemap]]) {
     byId(id).addEventListener("change", event => {
       if (event.target.checked) layer.addTo(map);
@@ -224,7 +231,6 @@ async function start() {
     item.append(swatch, document.createTextNode(name));
     byId("legend").append(item);
   }
-  showRanking(data.ranking);
 
   const indices = new Map();
   const records = new Map();
@@ -274,7 +280,7 @@ async function start() {
   byId("center").disabled = false;
   byId("loading").hidden = true;
   setFrame();
-  installBoundaries(map, data);
+  installBoundaries(map, data, results);
 }
 
 start().catch(error => {

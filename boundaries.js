@@ -7,53 +7,6 @@ const boundaryStyles = {
   zone: {name: "Zona electoral", color: "#e8c6a4", weight: .95, opacity: .87, dashArray: "3 3"},
 };
 
-function boundaryResultsCard(result, candidates, item, palette) {
-  const body = element("div");
-  if (!result?.available) {
-    body.append(element("p", "No hay un resultado del CNE vinculado a este límite."));
-    return body;
-  }
-  if (item.level === "province") {
-    body.append(element("p", "Candidaturas de distintas elecciones cantonales.", "minor"));
-  }
-  if (result.shared) {
-    body.append(element("p", "El CNE reporta parte o todo este resultado para una unidad compartida por varias zonas.", "minor"));
-  }
-  if (!result.total) {
-    body.append(element("p", "El CNE registra 0 votos válidos en esta unidad."));
-    return body;
-  }
-  const head = element("div", "", "boundary-result-row boundary-result-head");
-  head.append(element("span", "Candidatura"), element("span", "Votos válidos"));
-  body.append(head);
-  const ranking = element("ol", "", "boundary-result-list");
-  let hasAlliance = false;
-  for (const [id, votes] of result.ranked) {
-    const candidate = candidates[id];
-    const row = element("li");
-    const title = element("div", "", "boundary-result-row");
-    title.append(element("strong", candidate.name), element("strong", integers.format(votes)));
-    row.append(title);
-    if (item.level === "province") row.append(element("p", candidate.canton, "minor"));
-    const parties = element("ul", "", "boundary-result-parties");
-    hasAlliance ||= candidate.parties.length > 1;
-    for (const [index, party] of candidate.parties.entries()) {
-      const line = element("li");
-      const swatch = element("span", "", "swatch");
-      swatch.style.backgroundColor = palette[party.orientation] || palette["Sin orientación definida"];
-      const name = element(index === 0 ? "strong" : "span", party.name);
-      name.title = party.fullName;
-      line.append(swatch, name, document.createTextNode(` · ${party.orientation}`));
-      parties.append(line);
-    }
-    row.append(parties);
-    ranking.append(row);
-  }
-  body.append(ranking);
-  if (hasAlliance) body.append(element("p", "Cada alianza muestra primero su partido representante en el mapa.", "minor"));
-  return body;
-}
-
 function fitBoundaryPopup(map, popup) {
   const viewport = map.getContainer().getBoundingClientRect();
   const box = popup.getElement().getBoundingClientRect();
@@ -65,9 +18,9 @@ function fitBoundaryPopup(map, popup) {
   if (x || y) map.panBy([Math.round(x), Math.round(y)], {animate: false});
 }
 
-function installBoundaries(map, atlas) {
+function installBoundaries(map, atlas, results) {
   const controls = byId("boundaries");
-  const {boundaries: url, labelResults, palette} = atlas;
+  const {boundaries: url, palette} = atlas;
   if (!url) return;
   controls.hidden = false;
   const pane = map.createPane("administrativeBoundaries");
@@ -79,7 +32,6 @@ function installBoundaries(map, atlas) {
   const layers = L.layerGroup().addTo(map);
   const active = new Map();
   const collections = new Map();
-  const resultCache = new Map();
   const measure = document.createElement("canvas").getContext("2d");
   let revision = 0;
 
@@ -97,16 +49,19 @@ function installBoundaries(map, atlas) {
       maxWidth: width, maxHeight: Math.round(Math.min(460, y * .82)), autoPan: false})
       .setLatLng(item.anchor).setContent(content).openOn(map);
     fitBoundaryPopup(map, popup);
-    if (!labelResults) return;
+    const key = `${item.level}:${item.code}`;
+    results.select(key, false);
     body.append(element("p", "Cargando resultados…"));
     try {
-      const province = Number(item.code.split("-")[0]);
-      const url = `${labelResults}/${province}.json`;
-      const data = await cached(resultCache, url, () => request(url, "json"));
-      if (data.cut !== atlas.cut) throw new Error("Los resultados corresponden a otro corte.");
+      const {entry, candidates} = await results.context(key);
       if (!map.hasLayer(popup)) return;
-      const result = data.areas[`${item.level}:${item.code}`];
-      body.replaceChildren(boundaryResultsCard(result, data.candidates, item, palette));
+      if (entry?.parties) {
+        const link = element("a", "Ver ranking provincial");
+        link.href = "#territory-results";
+        body.replaceChildren(actProgress(entry.acts), link);
+      } else {
+        body.replaceChildren(actProgress(entry?.acts), candidateRanking(entry, candidates, palette));
+      }
     } catch (error) {
       if (!map.hasLayer(popup)) return;
       body.replaceChildren(element("p", "No se pudieron cargar los resultados. Volvé a tocar la etiqueta."));
